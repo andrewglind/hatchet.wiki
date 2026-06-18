@@ -1,5 +1,3 @@
-# Members & Access
-
 A Haxe `private` member maps to C++ **`protected`**, not `private`: Haxe `private` is accessible from
 subclasses (and Haxe has no "private even from subclasses" concept), so emitting C++ `private` would
 reject an inherited-member access that Haxe accepts. Hatchet therefore never emits C++ `private` —
