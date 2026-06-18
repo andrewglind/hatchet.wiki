@@ -1,5 +1,3 @@
-# Memory Ownership
-
 A whole-program **escape/ownership analysis** decides what each class frees, erring toward a leak
 (safe) over a double-free:
 
