@@ -1,5 +1,3 @@
-# Building & Usage
-
 ## Requirements
 
 - **Rust** (stable; install via [rustup](https://rustup.rs))
