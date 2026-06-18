@@ -1,5 +1,3 @@
-# Conditional Compilation & Escape Hatches
-
 Haxe `#if FLAG` / `#elseif FLAG` / `#else` / `#end` map to the C++ preprocessor (`#ifdef` /
 `#elif defined(FLAG)` / `#else` / `#endif`), and **boolean conditions over flags** map each flag
 through `defined(…)` (`#if (DREAMCAST && !DEBUG)` → `#if (defined(DREAMCAST) && !defined(DEBUG))`;
