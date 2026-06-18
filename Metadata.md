@@ -1,5 +1,3 @@
-# Metadata
-
 Hatchet reacts to two kinds of metadata, kept deliberately separate. (Internally Hatchet matches
 metadata by **name** and ignores the `@:`/`@` prefix, but the prefix matters to *other* Haxe targets,
 so write each tag in the form shown.)
