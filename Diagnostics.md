@@ -1,5 +1,3 @@
-# Diagnostics
-
 Hatchet **fails loudly rather than guessing.** When it cannot resolve a type — a typo, a missing
 `import`, or a type declared outside the `--src` scope — it reports an error and does not generate that
 module, instead of silently emitting wrong C++ (e.g. a class rendered by value instead of as a
