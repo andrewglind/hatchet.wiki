@@ -1,5 +1,3 @@
-# Standalone Projects and the Prelude
-
 Hatchet transpiles a **standalone** project — plain Haxe with no `extern` interop layer — with no
 special setup: cross-file types resolve, a type used without an explicit `import` (legal for
 same-package Haxe) still has its header pulled in, and the **standard-library prelude is generated
