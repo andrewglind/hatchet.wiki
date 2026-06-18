@@ -1,5 +1,3 @@
-# Architecture
-
 ```
 discover → lex → parse → semantic analysis → code generation
 ```
