@@ -1,7 +1,7 @@
 ### Hatchet
 
 **Getting Started**
-- [Home](Home)
+- [Home](Hatchet)
 - [Building & Usage](Building-and-Usage)
 
 **Language Support**
