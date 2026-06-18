@@ -1,5 +1,3 @@
-# Validation
-
 The test suite is self-contained — it needs nothing outside this repository. Alongside the unit tests
 and the header/body codegen checks (which build small synthetic programs in a temp directory), the
 **bundled-example compile gate**
