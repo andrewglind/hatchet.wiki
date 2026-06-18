@@ -1,5 +1,3 @@
-# Declarations
-
 Supported declaration forms, end to end:
 
 - **Classes** and **interfaces** (pure-virtual).
