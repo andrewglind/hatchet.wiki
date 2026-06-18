@@ -1,4 +1,4 @@
-# Container Semantics: `Array` and `Map` are value types
+# `Array` and `Map` are value types
 
 This is Hatchet's **largest deliberate divergence from Haxe**. In Haxe, `Array` and `Map` are objects
 — every binding is a *reference* to one shared container, so a mutation made through any of them is
