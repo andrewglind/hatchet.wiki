@@ -1,5 +1,3 @@
-# Hatchet
-
 **Hatchet** is a transpiler from [Haxe](https://haxe.org) 4.x to **C++98** — portable source that
 compiles under **Visual C++ 6.0**, and therefore targets legacy platforms such as **Windows 9x** and
 older Unix toolchains. It is a *transpiler*, not a compiler: it emits C++ source you then build on the
