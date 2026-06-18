@@ -1,5 +1,3 @@
-# Types & Nullability
-
 - **`Float`** lowers to C++ `double` (64-bit, matching Haxe's `Float` on every official target — never
   `float`, which would silently halve the precision); genuine single-precision is available as
   `Single` or hxcpp's `cpp.Float32` → C++ `float` (and `cpp.Float64` → `double`).
