@@ -1,5 +1,3 @@
-# Interop via `@proxy`
-
 A native C++ class can be *consumed* (you hold a handle and call its methods) or *produced* (you write
 a subclass of it). hxcpp does the first directly, but it **cannot** make a Haxe class subclass a
 non-hxcpp C++ base — a managed, garbage-collected object can't also *be* a foreign C++ object (the same
