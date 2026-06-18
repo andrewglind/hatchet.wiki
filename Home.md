@@ -68,5 +68,3 @@ Two topics get their own pages because they carry deliberate divergences and int
 
 See **[Building & Usage](Building-and-Usage)** for requirements, the build commands, the CLI, and the
 full flag table. For how Hatchet is structured internally, see **[Architecture](Architecture)**.
-
-![Hatchy - the Hatchet mascot!](https://raw.githubusercontent.com/andrewglind/hatchet/main/images/hatchy-small.png)
