@@ -1,5 +1,3 @@
-# Value Types & Abstracts
-
 ## Value classes
 
 A class can be emitted as a C++ **value type** rather than a reference type: `new Foo(a)` becomes a
