@@ -17,7 +17,7 @@ actor Developer as dev
 
 file "Haxe .hx sources\n(--src)" as hx_src
 file "Native stubs\n(--include, resolve-only)" as hx_include
-file "C++98 .h / .cpp\n(+ StdAfx.h prelude)" as cpp_out
+file "C++98 output\n(per-module .h/.cpp + StdAfx.h,\nor --header-only <NAME>.h)" as cpp_out
 cloud "Legacy toolchain\n(VC++ 6.0, g++ -std=c++98)" as toolchain
 
 dev --> hx_src : writes
@@ -87,7 +87,7 @@ end note
 ' ── Code generation ─────────────────────────────────────────────────────────
 
 package "codegen/" as codegen #FDE8F4 {
-  component [mod.rs\n.h declarations\nforward decls · enums · classes] as cg_header
+  component [mod.rs\n.h declarations · amalgamation\nforward decls · topo sort] as cg_header
   component [source.rs\n.cpp method bodies] as cg_source
   component [source/\nbuiltins · decls · expr\nliterals · stmt · types] as cg_source_sub
   component [holder.rs\nbase-from-member idiom] as holder
@@ -106,15 +106,15 @@ cg_source --> cg_source_sub
 ' ── Prelude & diagnostics ───────────────────────────────────────────────────
 
 package "Support" as support #F0F0F0 {
-  component [stdafx.rs\nStdAfx.hx -> StdAfx.h\ngenerated prelude] as stdafx
+  component [stdafx.rs\nprelude (--stdafx stem)\nmerge @:headerCode + required\nheaders (de-duped)] as stdafx
   component [diag.rs\nerrors · warnings · info] as diag
 }
 
 cg_header --> stdafx : @:headerCode
 cg_source --> stdafx
-stdafx --> cpp_out : prelude header(s)
-cg_header --> cpp_out : per-module .h
-cg_source --> cpp_out : per-module .cpp
+stdafx --> cpp_out : StdAfx.h per dir\nor inlined prelude
+cg_header --> cpp_out : per-module .h\nor amalgamated .h
+cg_source --> cpp_out : per-module .cpp\n(--header-only: none)
 
 diag <.. cli : run status
 diag <.. validate : hard errors
@@ -128,8 +128,13 @@ note as pipeline
   discover > lex > parse > semantic analysis > code generation
   ----
   • **Fails loudly** — bad modules are skipped; run fails at end
-  • **Main.hx** never transpiled (hxcpp entry only)
-  • **--header-only** amalgamates into a single self-contained .h
+  • **Main.hx** / **StdAfx.hx** never transpiled
+    (entry point / prelude @:headerCode only)
+  • **--header-only** = one self-contained .h
+    (prelude inlined, no .cpp/StdAfx.h;
+    modules topo-sorted on complete-type deps;
+    cross-module cycles = hard error;
+    @:abi / module-level fns rejected)
 end note
 
 pipeline .. discover

@@ -9,7 +9,7 @@
 ```powershell
 cargo build            # debug binary at target/debug/hatchet
 cargo build --release  # optimized binary at target/release/hatchet
-cargo test             # unit tests, header/body codegen checks, and the bundled-example compile+run gate
+cargo test             # unit tests, header/body codegen checks, and the C++98 compile+run gates
 ```
 
 ## Usage
@@ -22,11 +22,17 @@ hatchet --src path/to/project --out path/to/output --force
 
 # A glob works too (expanded by Hatchet itself, so quote it on shells that would
 # otherwise expand it). Mix files, dirs, and globs freely:
-hatchet --src src/*.hx --out path/to/output --force
+hatchet --src src/*.hx --out path/to/output
 
 # Transpile a single file — pass its dependencies too (superclasses, native stubs),
 # since the listed sources are the entire resolution scope:
-hatchet --src src/Button.hx src/Widget.hx --out out
+hatchet --src src/Button.hx src/Widget.hx --out path/to/output
+
+# Resolve against native stubs without transpiling them (--include is resolve-only)
+hatchet --src src --include native --out path/to/output
+
+# Amalgamate everything into one self-contained, header-only library (no .cpp, no StdAfx.h)
+hatchet --src src --header-only MyLib --out path/to/output
 
 # Preview on stdout, or validate without writing anything:
 hatchet --src src/Button.hx src/Widget.hx --stdout
@@ -38,15 +44,24 @@ hatchet
 
 `--src` accepts any mix of **single `.hx` files, directories (crawled recursively for `.hx`), and
 globs** (`*`, `?`, `**` — e.g. `src/*.hx` or `src/**/*.hx`). Globs are expanded by Hatchet itself,
-so quoting them to bypass shell expansion works. The full expanded set is also the **entire resolution
-scope**, so a file's dependencies (superclasses, `extern` stubs) must be reachable in it —
-crawl the project root to pull everything in. Each file's **project root** — the base for the output
-layout and relative includes — is inferred from its `package` declaration (the file's directory minus
-its package path).
+so quoting them to bypass shell expansion works. The full expanded set, **plus any `--include`
+inputs**, is the **entire resolution scope**, so a file's dependencies (superclasses, `extern` stubs)
+must be reachable in it — crawl the project root to pull everything in. Each file's **project root** —
+the base for the output layout and relative includes — is inferred from its `package` declaration (the
+file's directory minus its package path).
+
+Native stubs (`extern` / `@:native` declarations that name hand-written C++) are best supplied via
+**`--include`** rather than `--src`: like `--src` it accepts files, directories, and globs and adds
+them to the resolution scope, but the files it names are **resolve-only — never transpiled** (the Haxe
+equivalent of passing a C/C++ header). Only their `@:include` directives propagate into the generated
+output. Anything reached through `--include` is simply not a transpilation target, so a stray
+non-`extern` class there is silently skipped, not emitted.
 
 | Flag | Description |
 |------|-------------|
-| `--src, -s <PATH>...` | Haxe sources to transpile — any mix of `.hx` files, directories (crawled recursively), and globs (`*`/`?`/`**`); prompted if omitted. Also the full resolution scope |
+| `--src, -s <PATH>...` | Haxe sources to transpile — any mix of `.hx` files, directories (crawled recursively), and globs (`*`/`?`/`**`); prompted if omitted. Together with `--include`, the full resolution scope |
+| `--include <PATH>...` | Resolve-only inputs (files/dirs/globs, like `--src`): added to the resolution scope so the `--src` files' native references resolve and their `@:include` headers propagate, but **never transpiled** — the Haxe equivalent of a C/C++ header. A non-`extern` file reached here is silently not emitted (it is not a transpilation target) |
+| `--header-only <NAME>` | Amalgamate all `--src` content into one self-contained header `<NAME>.h` (a trailing `.h` is stripped): the prelude is inlined, every class is emitted with inline bodies, and **no `.cpp` or separate prelude header is produced** — a drop-in single-header library. Resolve-only `--include` stubs are not folded in (only their `@:include`s are hoisted). Module-level free functions / `@:abi` exports are rejected (no `.cpp` to define them) |
 | `--out, -o <DIR>` | Output directory (defaults to the inferred project root; ignored with `--dry-run`/`--stdout`). Generated files mirror the source package layout; includes that point at external dependencies (a native library, a sibling project) are re-pointed at the dependency's real location when needed, so `--out` resolves from any directory |
 | `--force` | Overwrite existing generated files (ignored with `--dry-run`) |
 | `--dry-run` | Transpile and report info/warnings/errors only — write nothing. Takes precedence over `--stdout`/`-o`/`--force` |

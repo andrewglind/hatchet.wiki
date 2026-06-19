@@ -12,6 +12,7 @@ hxcpp:
 | `@:native("a::b::Name")` | Rename the emitted C++ symbol (and namespace) — the type/function is still Hatchet's to emit, just under that name. Orthogonal to `extern` |
 | `@:include("p.h")` / `@:include("<h>")` | Emit an `#include` (quoted for a project header, angle-bracketed verbatim for a system one) |
 | `@:cppFileCode('…')` | Inject verbatim C++ at that point in a body (also real hxcpp) |
+| `@:headerCode('…')` | Inject verbatim C++ into the generated header (after the `#include`s, before the declarations), on **any** module — also real hxcpp. On the prelude source (`StdAfx.hx`) it is instead merged into the prelude (see [The Prelude](The-Prelude)) |
 | `@:overload(function(...){})` | Resolve a call to the matching C++ overload by argument type, else a hard error |
 | `@:isVar` | Force a physical backing field for a property (so `(get,never)` keeps storage) |
 | `@:decl` | Export a class from a DLL via the portable export macro |
