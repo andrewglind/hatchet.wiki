@@ -21,17 +21,16 @@ C++98, then copy the generated `.h`/`.cpp` to the target and build them with the
 
 ## Status
 
-Hatchet is a working transpiler with a real lexer, recursive-descent parser, typed AST, semantic model, and C++ code generator.
+Hatchet is a working transpiler with a real lexer, recursive-descent parser, typed AST, semantic
+model, and C++ code generator. [**anachrjsonistic**](https://github.com/andrewglind/anachrjsonistic) — a
+small, standalone JSON parser — has been implemented in Haxe and transpiled with Hatchet. The generated 
+output has been **built with Visual C++ 6.0 and run on Windows 98** — the primary target — closing the loop from Haxe
+source to a running legacy binary. Hatchet has additionally been validated against a larger, 
+real-world (closed source) C++ game engine.
 
-A bundled [standalone example](https://github.com/andrewglind/hatchet/tree/main/examples/shapes) is
-transpiled, compiled under `g++ -std=c++98`, run, and output-checked by the test suite (see
-[Validation](Validation)), and the generated output has been **built with Visual C++ 6.0 and run on
-Windows 98** — the primary target — closing the loop from Haxe source to a running legacy binary.
-Hatchet has additionally been validated against a larger, real-world C++ codebase.
-
-Hatchet **fails loudly rather than guessing** — an unresolvable type or an unsupported idiom is a
-hard error that skips that module and fails the run (see [Diagnostics](Diagnostics)) — and it
-**always generates the `StdAfx.h` prelude**, so a standalone project compiles with no boilerplate
+Hatchet **fails loudly rather than guessing** — an unresolvable type or an unsupported idiom is a hard
+error that skips that module and fails the run (see [Diagnostics](Diagnostics)) — and it 
+**always generates the prelude**, so a standalone project compiles with no boilerplate
 (see [The Prelude](The-Prelude)).
 
 ## What's supported
