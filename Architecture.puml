@@ -1,0 +1,137 @@
+@startuml Architecture
+!theme plain
+
+skinparam backgroundColor #FEFEFE
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam ArrowColor #555555
+skinparam PackageBorderColor #888888
+skinparam ComponentBorderColor #666666
+skinparam NoteBorderColor #AAAAAA
+
+left to right direction
+
+' ── External context ─────────────────────────────────────────────────────────
+
+actor Developer as dev
+
+file "Haxe .hx sources\n(--src)" as hx_src
+file "Native stubs\n(--include, resolve-only)" as hx_include
+file "C++98 .h / .cpp\n(+ StdAfx.h prelude)" as cpp_out
+cloud "Legacy toolchain\n(VC++ 6.0, g++ -std=c++98)" as toolchain
+
+dev --> hx_src : writes
+dev --> hx_include : supplies extern stubs
+dev --> dev : runs `hatchet`
+cpp_out --> toolchain : compiles on target
+
+' ── Driver ────────────────────────────────────────────────────────────────────
+
+package "Driver" as driver #E8F4FD {
+  component [main.rs] as main
+  component [cli.rs\nCLI · config · top-level run()] as cli
+}
+
+hx_src --> cli
+hx_include --> cli
+main --> cli
+
+' ── Discovery (pre-parse) ───────────────────────────────────────────────────
+
+package "Discovery" as discovery #F5F5F5 {
+  component [discover.rs\nfile crawl · globs · package paths\nMain.hx filter] as discover
+}
+
+cli --> discover : "expand --src/\n --include"
+
+' ── Front end ───────────────────────────────────────────────────────────────
+
+package "Front end" as frontend #FFF8E8 {
+  component [lexer.rs\nHaxe tokenizer] as lexer
+  component [parser.rs\nrecursive descent +\nprecedence climbing] as parser
+  component [ast.rs\ntyped AST subset] as ast
+  component [scan.rs\ncomment-aware scan helpers] as scan
+}
+
+discover --> parser : .hx file paths
+lexer <-- scan : helpers
+parser --> lexer : token stream
+parser --> ast : Module AST
+
+note right of parser
+  **parse per file** (--src first,
+  then --include)
+end note
+
+' ── Semantic analysis ───────────────────────────────────────────────────────
+
+package "sema/" as sema #E8F8E8 {
+  component [mod.rs\nProgram · symbol table\nmodule index] as sema_mod
+  component [types.rs\nHaxe -> C++ mapping\nnamespaces · value vs ref] as types
+  component [includes.rs\n@:include resolution\nheader dependency sets] as includes
+  component [validate.rs\nunresolved types\nunsupported constructs] as validate
+  component [escape.rs\nwhole-program ownership /\nescape analysis] as escape
+}
+
+ast --> sema_mod : Program::build_with()
+sema_mod --> types
+types --> includes
+includes --> validate
+
+note bottom of escape
+  Invoked during codegen for
+  owned fields, destructors,
+  and container-depth warnings
+end note
+
+' ── Code generation ─────────────────────────────────────────────────────────
+
+package "codegen/" as codegen #FDE8F4 {
+  component [mod.rs\n.h declarations\nforward decls · enums · classes] as cg_header
+  component [source.rs\n.cpp method bodies] as cg_source
+  component [source/\nbuiltins · decls · expr\nliterals · stmt · types] as cg_source_sub
+  component [holder.rs\nbase-from-member idiom] as holder
+  component [ownership.rs\ndestructor delete emission] as ownership
+}
+
+validate --> cg_source : per module\n(if clean)
+validate --> cg_header : per module\n(if clean)
+escape <.. cg_source : analyze_class()\nadvisory_warnings()
+escape <.. ownership : owned_fields\ncontainer_depth
+holder <.. cg_source
+holder <.. cg_header
+ownership <.. cg_source
+cg_source --> cg_source_sub
+
+' ── Prelude & diagnostics ───────────────────────────────────────────────────
+
+package "Support" as support #F0F0F0 {
+  component [stdafx.rs\nStdAfx.hx -> StdAfx.h\ngenerated prelude] as stdafx
+  component [diag.rs\nerrors · warnings · info] as diag
+}
+
+cg_header --> stdafx : @:headerCode
+cg_source --> stdafx
+stdafx --> cpp_out : prelude header(s)
+cg_header --> cpp_out : per-module .h
+cg_source --> cpp_out : per-module .cpp
+
+diag <.. cli : run status
+diag <.. validate : hard errors
+diag <.. cg_source : body-gen errors
+diag <.. cg_header : header-only warnings
+
+' ── Pipeline summary ──────────────────────────────────────────────────────────
+
+note as pipeline
+  **Pipeline**
+  discover > lex > parse > semantic analysis > code generation
+  ----
+  • **Fails loudly** — bad modules are skipped; run fails at end
+  • **Main.hx** never transpiled (hxcpp entry only)
+  • **--header-only** amalgamates into a single self-contained .h
+end note
+
+pipeline .. discover
+
+@enduml

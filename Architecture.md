@@ -1,7 +1,3 @@
-```
-discover → lex → parse → semantic analysis → code generation
-```
-
 Source layout ([`src/`](https://github.com/andrewglind/hatchet/tree/main/src)):
 
 | Module | Responsibility |
@@ -16,3 +12,5 @@ Source layout ([`src/`](https://github.com/andrewglind/hatchet/tree/main/src)):
 | `stdafx.rs` | `StdAfx.hx` → `StdAfx.h`, and the generated standard-library prelude |
 | `scan.rs` | Small comment-aware scanning helpers |
 | `diag.rs` | Diagnostics (`error:` / unsupported-feature reporting) |
+
+![Architecture](./Architecture.png)
