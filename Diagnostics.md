@@ -45,5 +45,8 @@ Currently flagged as unsupported:
   postfix).
 
 These are parsed but not transpiled, so they are reported with a clean diagnostic rather than a parse
-error. Relatedly, a `for` loop over anything other than a range, an `Array`, or a `Map` (a custom
-`Iterator`/`Iterable`) is a hard error rather than a guess.
+error. Relatedly, **iteration that cannot be lowered** fails loudly: a `for` loop (or comprehension)
+over a value that is not a range, `Array`, `Map`, or a type implementing the `Iterator`/`Iterable`
+protocol *on itself* — including a protocol reached only through a typedef alias or inherited from a
+base class (which Hatchet does not consult), and `key => value` over a value-only custom iterator —
+is a hard error rather than a guess, each with a message naming the specific cause.

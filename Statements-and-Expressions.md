@@ -23,19 +23,33 @@ for the full divergence and the idiomatic patterns).
 Haxe's **auto-extending array writes** — `a[i] = v` past the end grows the vector first (an inline
 `resize`), matching Haxe rather than letting C++ `operator[]` run off the end.
 
+A **typedef alias of a container** — `typedef Tileset = Array<Tile>; typedef Tilesets = Array<Tileset>;`
+— maps *as a name* to its emitted `typedef std::vector<…>`, and every container operation resolves
+through the alias to that real container head: `new Tilesets()` value-constructs (it is never treated
+as an owned heap pointer to free), `.push`→`push_back`, `.length`→`.size()`, `arr[i]` indexing, and
+iteration / comprehensions all work on the aliased name exactly as on the underlying container.
+
 ## Loops
 
-`for` over a range, an array, an anonymous array literal (`for (i in [1,2,3])`), or a map
-(`for (v in m)` over values, `for (k => v in m)` over key/value pairs, via a `std::map` iterator);
-array & map comprehensions.
+`for` over a range, an array, an anonymous array literal (`for (i in [1,2,3])`), a map
+(`for (v in m)` over values, `for (k => v in m)` over key/value pairs, via a `std::map` iterator), or a
+**custom `Iterator` / `Iterable`** — any value exposing `hasNext():Bool` + `next():T`, or an
+`iterator()` returning one, lowers to a `while (it.hasNext()) { T x = it.next(); … }` loop (`.`/`->`
+chosen by whether the iterator is a value or a reference type). When `iterator()` hands back a heap
+(reference-type) iterator, the loop **owns and `delete`s it** — including on an early `return` out of
+the body. The same forms drive array & map **comprehensions** (`[for (x in e) …]`).
 
-A `for` loop over anything other than a range, an `Array`, or a `Map` (a custom `Iterator`/`Iterable`)
-is a hard error rather than a guess (see [Diagnostics](Diagnostics)).
+Iteration that cannot be lowered is a hard error rather than a guess (see [Diagnostics](Diagnostics)):
+a value that is none of the above, a custom iterator reached only **through a typedef alias** or
+**inherited from a base class** (the protocol methods must be on the iterated type itself), and
+`key => value` over a value-only custom iterator each fail loudly with a specific message.
 
 ## Functions & closures
 
 - **Module-level functions** (`function f(...) {...}` → a namespace free function, public ones
-  declared in the header, `private` ones `static` in the `.cpp`).
+  declared in the header, `private` ones `static` in the `.cpp`). In **`--header-only`** mode they are
+  emitted `inline` into the amalgamated header instead (there is no `.cpp`); see
+  [Building & Usage](Building-and-Usage).
 - Closures inlined into a loop for `Array.map`/`filter`/`sort`, or lowered to free functions for a
   top-level `final` binding (an arrow param's type may be left off and taken from the binding's
   function-type annotation — `Cross:(Vec, Vec) -> Float = (a, b) -> …` types `a`/`b` as `Vec`).
