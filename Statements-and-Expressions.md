@@ -29,6 +29,11 @@ through the alias to that real container head: `new Tilesets()` value-constructs
 as an owned heap pointer to free), `.push`→`push_back`, `.length`→`.size()`, `arr[i]` indexing, and
 iteration / comprehensions all work on the aliased name exactly as on the underlying container.
 
+A `Map<K,V>` field tagged **`@orderedMap`** is stored as two insertion-ordered parallel vectors instead
+of a `std::map` — a VC6-safe ordered map; see [Container Semantics](Container-Semantics). An *anonymous*
+struct as a container element (`Array<{x:Int}>`) is a hard error (it would become `std::vector<void*>`) —
+give the struct a `typedef` and use that named type.
+
 ## Loops
 
 `for` over a range, an array, an anonymous array literal (`for (i in [1,2,3])`), a map

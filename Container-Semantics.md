@@ -55,3 +55,32 @@ value-object idiom of hand-written C++.
 
 A future evolution may pass mutated container parameters by non-const reference (restoring Haxe
 semantics at the parameter boundary); until then, the lint is the contract.
+
+## `@orderedMap` — an insertion-ordered map
+
+A `Map<K,V>` lowers to `std::map`, which is **key-sorted** — it reorders keys — and is fragile on VC6.
+When you need a map that preserves **insertion order** (a JSON object, an ordered registry), tag the
+field `@orderedMap`:
+
+```haxe
+@orderedMap public var object:Map<String, JValue>;
+```
+
+Hatchet stores it as two **parallel vectors** — `object_keys` and `object_vals` — that only ever grow at
+the end, so first-seen order is preserved. There is no `std::map` (and no incomplete recursive container:
+a reference-typed `V` is a pointer, forward-declarable), which is what makes it VC6-safe. Every operation
+lowers to a scan over the vectors:
+
+- `get(k)` / `exists(k)` — linear find; `get` returns `null`/default when absent.
+- `set(k, v)` — replace in place if the key is present (keeping its position), else append to both.
+- `remove(k)` — paired erase from both vectors.
+- `keys()` — the keys vector (iterable via the ordinary collection `for`).
+- `for (k => v in m)` / `for (v in m)` / `[for (k => v in m) …]` — a paired index loop.
+- init: `new Map()` / `[]` clears both; a map literal clears then appends each pair in order.
+
+Lookups are O(n) linear scans rather than `std::map`'s O(log n) — faster for the small maps this targets
+(no node allocation, cache-friendly), but not for large ones. Because the field has no single map object,
+using it **as a whole value** — returning it, passing it, assigning a map into it — is a hard error
+naming the supported operations. The hxcpp build still sees an ordinary `Map<K,V>`, so the source stays
+valid, type-checkable Haxe; the parallel-vector representation and its insertion-order guarantee are
+Hatchet's, and (as everywhere) the emitted C++98 is the authoritative runtime.

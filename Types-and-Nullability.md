@@ -8,6 +8,14 @@
 - The full **shift set** including the unsigned `>>>` / `>>>=` (no C++ spelling — lowered through an
   `unsigned int` cast, `(int)((unsigned int)a >> b)`).
 - **`Null<T>`** and optional value-structs lower uniformly to `T*` (with matching heap-allocation at
-  call sites); `Map.get(k)` lowers to an iterator with an existence check.
+  call sites); `Map.get(k)` lowers to an iterator with an existence check. A `Null<T>` over a *value*
+  `T` (e.g. **`Null<String>`**) is an **owned** heap pointer: `null` is `NULL`, assigning a value
+  heap-wraps (`new T(v)`, freeing any prior value), a value-position read dereferences (`NULL` → a
+  default `T`), `!= null` is a real pointer check, and the destructor frees it.
+- **A plain `String` is non-nullable** — it lowers to a value `std::string`, which has no null. So
+  `s == null` / `s != null` on a value `String` is a hard error (a value string is never null): test
+  emptiness with `s != ""`, or use **`Null<String>`** for a genuinely nullable string. The one
+  exception is an **optional `?s:String`** parameter, which defaults to `""`, so a "was it passed?"
+  check legitimately reads as `s.empty()`.
 - **`final` constants** lower to namespace-scoped `static const` (no `#define`), namespace-qualified
   across boundaries.
