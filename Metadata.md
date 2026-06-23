@@ -34,8 +34,9 @@ case where `@:native` still implies "external").
 ## Hatchet directives (user metadata, `@…`)
 
 Hatchet's own. The guiding rule: a user-metadata tag exists **only for a C++ reality Haxe genuinely
-cannot express** — now that value-types-with-methods are `abstract` newtypes, that comes down to two
-things: **manual memory ownership**, and **zero-cost extern interop glue** (`@proxy`). Anything Haxe
+cannot express** — now that value-types-with-methods are `abstract` newtypes, that comes down to a few
+things: **manual memory ownership**, **zero-cost extern interop glue** (`@proxy`), and a **VC6-safe
+ordered-map representation** (`@orderedMap`). Anything Haxe
 *can* say — operators, casts, value types via `abstract`, external types via `extern`, the C-ABI
 export via `@:abi`, access levels — is expressed in real Haxe, not invented here. Because these are
 plain user metadata, every other Haxe target ignores them, so the source stays portable.
@@ -46,6 +47,7 @@ plain user metadata, every other Haxe target ignores them, so the source stays p
 | `@sink` | A *consuming* parameter — the callee takes ownership of what is passed (caller does not free); the call-site counterpart to an owning field |
 | `@delete` | Free a marked local (`@delete var x = …`) at scope close |
 | `@proxy("native::Name")` | Binds a Haxe type to a native C++ class it is never emitted for — either a transparent handle you call through, or a base you subclass. See [Interop via `@proxy`](Interop-via-proxy) |
+| `@orderedMap` | (on a `Map<K,V>` field) store it as two **insertion-ordered** parallel vectors (`m_keys`/`m_vals`) instead of a `std::map` — an ordered map that also sidesteps `std::map` (key-sorted, and fragile on VC6). Operations (`get`/`set`/`exists`/`remove`/`keys`, `for (k => v in m)`) lower to scans over the vectors; using the field as a whole value is a hard error. See [Container Semantics](Container-Semantics) |
 
 The ownership tags (`@owned` / `@sink` / `@delete`) are covered in detail on
 [Memory Ownership](Memory-Ownership).

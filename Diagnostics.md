@@ -41,9 +41,20 @@ Currently flagged as unsupported:
 - **generic / `@:multiType` abstracts** (a plain `abstract X(T)` newtype *is* supported — see
   [Value Types & Abstracts](Value-Types-and-Abstracts) — but a type-parameterized or multitype one is
   not);
+- an **anonymous struct as a container element** (`Array<{x:Int}>`) — it would lower to a useless
+  `std::vector<void*>`, so it is flagged; give the struct a `typedef` and use that named type as the
+  element;
 - and **`@:op` forms with no C++98 operator** (the two-arg `@:op([])` write, `@:op(a.b)`, `@:op(a())`,
   postfix).
 
 These are parsed but not transpiled, so they are reported with a clean diagnostic rather than a parse
-error. Relatedly, a `for` loop over anything other than a range, an `Array`, or a `Map` (a custom
-`Iterator`/`Iterable`) is a hard error rather than a guess.
+error. Relatedly, **iteration that cannot be lowered** fails loudly: a `for` loop (or comprehension)
+over a value that is not a range, `Array`, `Map`, or a type implementing the `Iterator`/`Iterable`
+protocol *on itself* — including a protocol reached only through a typedef alias or inherited from a
+base class (which Hatchet does not consult), and `key => value` over a value-only custom iterator —
+is a hard error rather than a guess, each with a message naming the specific cause.
+
+Likewise, comparing a **value `String` to `null`** is a hard error (a value `std::string` is never
+null): test `!= ""` for emptiness, or use `Null<String>` for a nullable string (see
+[Types & Nullability](Types-and-Nullability)). An optional `?s:String` parameter is exempt — it defaults
+to `""`, so its null check legitimately lowers to `s.empty()`.
