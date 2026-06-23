@@ -48,7 +48,7 @@ Supported today, end to end:
   destructuring, containers and their ops, strings, lambdas, module-level functions, exceptions, and
   the `Math` / `Std` / `Sys` intrinsics.
 - **[Conditional Compilation](Conditional-Compilation)** — `#if`/`#elseif`/`#else`/`#end` and the
-  `untyped` / `@:include` / `@:cppFileCode` escape hatches.
+  `__cpp__` / `untyped` / `@:include` / `@:cppFileCode` escape hatches.
 - **[Types & Nullability](Types-and-Nullability)** — `Float`/`Single`, Haxe division semantics, the
   full shift set, and `Null<T>` lowering.
 - **[Memory Ownership](Memory-Ownership)** — a whole-program escape/ownership analysis plus the
