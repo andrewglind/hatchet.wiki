@@ -43,7 +43,7 @@ Supported today, end to end:
 - **[Value Types & Abstracts](Value-Types-and-Abstracts)** — value classes (`@:stackOnly`) and
   `abstract Name(U)` newtypes with `@:op` operator overloading and `@:to` / `@:from` conversions.
 - **[Members & Access](Members-and-Access)** — access-level mapping, property accessors with real
-  Haxe routing, `@:overload`, `@:decl`, `@:abi`, and abstract classes/methods.
+  Haxe routing, `@:overload`, `@libexport`, `@cexport`, and abstract classes/methods.
 - **[Statements & Expressions](Statements-and-Expressions)** — control flow, `switch` with
   destructuring, containers and their ops, strings, lambdas, module-level functions, exceptions, and
   the `Math` / `Std` / `Sys` intrinsics.

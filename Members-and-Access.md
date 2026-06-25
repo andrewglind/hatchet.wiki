@@ -30,10 +30,12 @@ double-free, the standard bias; `@owned` opts the destructor in). See [Memory Ow
 
 ## Other member metadata & forms
 
-- **`@:decl`** — DLL-export class.
+- **`@libexport`** — export a class from the shared library via the portable `<PREFIX>_CLASS`
+  visibility macro (was `@:decl` before v0.2.7; see [Metadata](Metadata)).
 - **`@:overload(...)`** — a call is resolved to the matching C++ overload by argument type, else a
   hard error.
-- **`@:abi`** — `extern "C"` export via a portable macro.
+- **`@cexport`** — `extern "C"` export of a module-level function via a portable macro (was `@:abi`
+  before v0.2.7).
 - **`abstract class`** and **`abstract function`** — an abstract method becomes a pure virtual
   `virtual T f() = 0;`, declared and never defined.
 - The **base-from-member `Holder` idiom** for constructors whose `super(...)` is not the first

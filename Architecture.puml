@@ -134,7 +134,7 @@ note as pipeline
     (prelude inlined, no .cpp/StdAfx.h;
     modules topo-sorted on complete-type deps;
     cross-module cycles = hard error;
-    @:abi / module-level fns rejected)
+    @cexport / module-level fns rejected)
 end note
 
 pipeline .. discover

@@ -15,11 +15,11 @@ hxcpp:
 | `@:headerCode('…')` | Inject verbatim C++ into the generated header (after the `#include`s, before the declarations), on **any** module — also real hxcpp. On the prelude source (`StdAfx.hx`) it is instead merged into the prelude (see [The Prelude](The-Prelude)) |
 | `@:overload(function(...){})` | Resolve a call to the matching C++ overload by argument type, else a hard error |
 | `@:isVar` | Force a physical backing field for a property (so `(get,never)` keeps storage) |
-| `@:decl` | Export a class from a DLL via the portable export macro |
-| `@:abi` | (on a module-level function) export it across a C ABI: emitted as an `extern "C"` global at file scope with the portable export/calling-convention macros (`HATCHET_EXPORT`/`HATCHET_CALL`) |
 | `@:op(...)` | (on an `abstract` method) operator overloading → a C++ operator forwarding to the method: `@:op([])` read → `operator[]`, `@:op(A op B)` → binary `operator op`, prefix unary `@:op(-A)` |
 | `@:to` / `@:from` | (on an `abstract` method) `@:to` → an implicit conversion operator; `@:from` (static) → a converting constructor |
 | `@:stackOnly` | A **value class** that also obeys hxcpp's stack-residence rule — may **not** be nested as a field/element (flagged, steering to an `abstract`). Portable; use for genuine stack-only value types |
+| ~~`@:decl`~~ | Deprecated (v0.2.7) use `@libexport` |
+| ~~`@:abi`~~ | Deprecated (v0.2.7) use `@cexport` |
 
 ## Interop — the `extern` keyword
 
@@ -35,11 +35,12 @@ case where `@:native` still implies "external").
 
 Hatchet's own. The guiding rule: a user-metadata tag exists **only for a C++ reality Haxe genuinely
 cannot express** — now that value-types-with-methods are `abstract` newtypes, that comes down to a few
-things: **manual memory ownership**, **zero-cost extern interop glue** (`@proxy`), and a **VC6-safe
-ordered-map representation** (`@orderedMap`). Anything Haxe
-*can* say — operators, casts, value types via `abstract`, external types via `extern`, the C-ABI
-export via `@:abi`, access levels — is expressed in real Haxe, not invented here. Because these are
-plain user metadata, every other Haxe target ignores them, so the source stays portable.
+things: **manual memory ownership**, **zero-cost extern interop glue** (`@proxy`), a **VC6-safe
+ordered-map representation** (`@orderedMap`), and **shared-library / C-ABI symbol export**
+(`@libexport` / `@cexport` — Haxe's own `@:decl` / `@:abi` turned out to be inbound-only, see the note
+above). Anything Haxe *can* say — operators, casts, value types via `abstract`, external types via
+`extern`, access levels — is expressed in real Haxe, not invented here. Because these are plain user
+metadata, every other Haxe target ignores them, so the source stays portable.
 
 | Tag | Effect |
 |-----|--------|
@@ -48,6 +49,8 @@ plain user metadata, every other Haxe target ignores them, so the source stays p
 | `@delete` | Free a marked local (`@delete var x = …`) at scope close |
 | `@proxy("native::Name")` | Binds a Haxe type to a native C++ class it is never emitted for — either a transparent handle you call through, or a base you subclass. See [Interop via `@proxy`](Interop-via-proxy) |
 | `@orderedMap` | (on a `Map<K,V>` field) store it as two **insertion-ordered** parallel vectors (`m_keys`/`m_vals`) instead of a `std::map` — an ordered map that also sidesteps `std::map` (key-sorted, and fragile on VC6). Operations (`get`/`set`/`exists`/`remove`/`keys`, `for (k => v in m)`) lower to scans over the vectors; using the field as a whole value is a hard error. See [Container Semantics](Container-Semantics) |
+| `@libexport` | (on a class) export it from the shared library via the portable `<PREFIX>_CLASS` visibility macro — `__declspec(dllexport)` on MSVC, `__attribute__((visibility("default")))` on GCC/Clang, nothing elsewhere. Platform-neutral by design (covers Windows DLLs and Unix `.so`/`.dylib`) |
+| `@cexport` | (on a module-level function) export it across a C ABI: emitted as an `extern "C"` global at file scope with the portable export/calling-convention macros (`HATCHET_EXPORT`/`HATCHET_CALL`) |
 
 The ownership tags (`@owned` / `@sink` / `@delete`) are covered in detail on
 [Memory Ownership](Memory-Ownership).
