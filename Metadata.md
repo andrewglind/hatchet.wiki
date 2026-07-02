@@ -18,8 +18,6 @@ hxcpp:
 | `@:op(...)` | (on an `abstract` method) operator overloading → a C++ operator forwarding to the method: `@:op([])` read → `operator[]`, `@:op(A op B)` → binary `operator op`, prefix unary `@:op(-A)` |
 | `@:to` / `@:from` | (on an `abstract` method) `@:to` → an implicit conversion operator; `@:from` (static) → a converting constructor |
 | `@:stackOnly` | A **value class** that also obeys hxcpp's stack-residence rule — may **not** be nested as a field/element (flagged, steering to an `abstract`). Portable; use for genuine stack-only value types |
-| ~~`@:decl`~~ | Deprecated (v0.2.7) use `@libexport` |
-| ~~`@:abi`~~ | Deprecated (v0.2.7) use `@cexport` |
 
 ## Interop — the `extern` keyword
 

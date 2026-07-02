@@ -60,6 +60,9 @@ Two topics get their own pages because they carry deliberate divergences and int
   generated C++ (Hatchet's largest divergence from Haxe).
 - **[Metadata](Metadata)** and **[Interop via `@proxy`](Interop-via-proxy)** — the metadata Hatchet
   honours, and binding to hand-written native C++.
+- **[Raw-Pointer Interop](Raw-Pointer-Interop)** — the hxcpp pointer types (`cpp.RawPointer`,
+  `cpp.Star`, `cpp.ConstStar`, `cpp.Void`), the `.raw` idioms, and `Dynamic` / `Any` as an opaque
+  `void*`.
 
 ## Getting started
 

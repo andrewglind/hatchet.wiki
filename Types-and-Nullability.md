@@ -19,3 +19,7 @@
   check legitimately reads as `s.empty()`.
 - **`final` constants** lower to namespace-scoped `static const` (no `#define`), namespace-qualified
   across boundaries.
+- **Pointer interop types** — `cpp.RawPointer<T>` / `cpp.Star<T>` → `T*`, `cpp.ConstStar<T>` →
+  `const T*`, and `cpp.Void` → `void` (so `cpp.RawPointer<cpp.Void>` is `void*`). `Dynamic` / `Any` in
+  an emitted position also erase to `void*`. These and the `.raw` idioms have their own page — see
+  [Raw-Pointer Interop](Raw-Pointer-Interop).

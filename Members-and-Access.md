@@ -8,6 +8,11 @@ hidden members are `protected` (still closed to outside code, open to subclasses
 Every pair of `default`/`null`/`never` (pure access control) is lowered to direct field access, the
 backing field hidden as `protected` behind a generated `GetX` for `(default,null)`.
 
+A generated getter over a **container** (`Array`/`Map` → `std::vector`/`std::map`) or a **value-struct**
+field returns a **mutable reference** (`T&`), not a `const T` copy, so Haxe's reference-type mutation
+through the getter works: `obj.items[k] = v;` and in-place struct mutation compile and take effect.
+(A scalar getter still returns a `const T` value.)
+
 **Custom accessors with real Haxe routing** — a user-written `get_x`/`set_x` is emitted as a real
 method and **every access routes through it**, external and internal alike, except inside the
 property's own accessors (Haxe's recursion rule): reads become `get_x()`, writes become `set_x(v)` —

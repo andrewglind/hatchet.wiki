@@ -58,3 +58,13 @@ Likewise, comparing a **value `String` to `null`** is a hard error (a value `std
 null): test `!= ""` for emptiness, or use `Null<String>` for a nullable string (see
 [Types & Nullability](Types-and-Nullability)). An optional `?s:String` parameter is exempt — it defaults
 to `""`, so its null check legitimately lowers to `s.empty()`.
+
+Assigning through a **value-struct parameter** is a hard error: a value-struct parameter lowers to
+`const T&`, so a write through it is reported up front rather than emitted as non-compiling C++.
+
+## Warnings
+
+Non-fatal warnings flag a lowering that still compiles but is deprecated:
+
+- the empty structure **`{}` used as a `void*` type** is deprecated — use `Dynamic` (opaque value) or
+  `cpp.RawPointer<cpp.Void>` (opaque pointer). See [Raw-Pointer Interop](Raw-Pointer-Interop).
