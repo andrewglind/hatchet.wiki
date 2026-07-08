@@ -16,7 +16,7 @@
 **Semantics & Interop**
 - [Container Semantics](Container-Semantics)
 - [Metadata](Metadata)
-- [Interop via @proxy](Interop-via-proxy)
+- [Interop via @proxy](Interop-via-@proxy)
 - [Raw-Pointer Interop](Raw-Pointer-Interop)
 
 **Internals**
