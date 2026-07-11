@@ -45,16 +45,20 @@ chosen by whether the iterator is a value or a reference type). When `iterator()
 the body. The same forms drive array & map **comprehensions** (`[for (x in e) …]`).
 
 Iteration that cannot be lowered is a hard error rather than a guess (see [Diagnostics](Diagnostics)):
-a value that is none of the above, a custom iterator reached only **through a typedef alias** or
-**inherited from a base class** (the protocol methods must be on the iterated type itself), and
-`key => value` over a value-only custom iterator each fail loudly with a specific message.
+a value that is none of the above, a custom iterator whose protocol methods are only **inherited from
+a base class** (they must be on the iterated type itself), and `key => value` over a value-only custom
+iterator each fail loudly with a specific message. (A custom iterator reached through a **typedef
+alias** *does* work — an alias is transparent, so it iterates exactly as its target.)
 
 ## Functions & closures
 
 - **Module-level functions** (`function f(...) {...}` → a namespace free function, public ones
   declared in the header, `private` ones `static` in the `.cpp`). In **`--header-only`** mode they are
   emitted `inline` into the amalgamated header instead (there is no `.cpp`); see
-  [Building & Usage](Building-and-Usage).
+  [Building & Usage](Building-and-Usage). They are callable bare (`f(...)`) or — as Haxe allows, the
+  module name doubling as the primary class name — through that name (`Module.f(...)`); either way the
+  call is the free function `f(...)` (namespace-qualified across modules), never a class-qualified
+  `Module::f`. A same-named **static member** of the primary class still resolves to it (`Module::f`).
 - Closures inlined into a loop for `Array.map`/`filter`/`sort`, or lowered to free functions for a
   top-level `final` binding (an arrow param's type may be left off and taken from the binding's
   function-type annotation — `Cross:(Vec, Vec) -> Float = (a, b) -> …` types `a`/`b` as `Vec`).

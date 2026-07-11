@@ -4,7 +4,8 @@
 - **Division semantics are preserved**: `/` always yields `Float`, so two statically-known-integer
   operands divide as `double` (`a / b` → `((double)(a) / b)`; `Std.int(a / b)` truncates back, as in
   Haxe); `%` with a float operand lowers to `fmod` (C89 `<math.h>`, portable to VC6 — C++ `%` is
-  integer-only).
+  integer-only). More broadly, **arithmetic with a `Float` operand yields `Float`** (`+`, `-`, `*`,
+  `/`, `%`), so a `var` inferred from `intField / floatField` is a `double`, not a truncated `int`.
 - The full **shift set** including the unsigned `>>>` / `>>>=` (no C++ spelling — lowered through an
   `unsigned int` cast, `(int)((unsigned int)a >> b)`).
 - **`Null<T>`** and optional value-structs lower uniformly to `T*` (with matching heap-allocation at
@@ -19,6 +20,14 @@
   check legitimately reads as `s.empty()`.
 - **`final` constants** lower to namespace-scoped `static const` (no `#define`), namespace-qualified
   across boundaries.
+- **A `typedef` alias is transparent** — it takes on the shape of whatever it names, resolved through
+  before every pointer/reference/container/dispatch decision, while the alias *name* is kept in the
+  emitted spelling. `typedef Color = cpp.UInt32` is the primitive `uint32_t` (by value, an optional
+  `?c:Color` gets a default); `typedef Panel = Widget` is the reference class (`Panel*`, `->` dispatch,
+  methods/fields resolve through it); `typedef Ints = Array<Int>` is that container (`const Ints&`
+  param — see [Statements & Expressions](Statements-and-Expressions)); `typedef Vertex = Pt` is the
+  value struct (`const Vertex&`, field access works); `typedef Name = String` keeps the `const Name&`
+  optimization; and `Null<Ptr>` over a pointer alias stays a single pointer.
 - **Pointer interop types** — `cpp.RawPointer<T>` / `cpp.Star<T>` → `T*`, `cpp.ConstStar<T>` →
   `const T*`, and `cpp.Void` → `void` (so `cpp.RawPointer<cpp.Void>` is `void*`). `Dynamic` / `Any` in
   an emitted position also erase to `void*`. These and the `.raw` idioms have their own page — see
