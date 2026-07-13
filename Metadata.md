@@ -43,7 +43,7 @@ metadata, every other Haxe target ignores them, so the source stays portable.
 | Tag | Effect |
 |-----|--------|
 | `@owned` | A field the owning object frees in its destructor (a scalar via `delete`, a container element-by-element) |
-| `@sink` | A *consuming* parameter — the callee takes ownership of what is passed (caller does not free); the call-site counterpart to an owning field |
+| `@sink` | Ownership *leaves the current scope* (it is not freed here). On a **parameter** (`@sink val:T`) it marks a consuming position; on a **call argument** (`foo(@sink v)`, `new Quad(@sink new Vertex(...))`) it hands that argument off at the call; on a **local declaration** (`@sink var x = new X(...)`) it suppresses the scope-close free of `x` (the inverse of `@delete var`) |
 | `@delete` | Free a marked local (`@delete var x = …`) at scope close |
 | `@proxy("native::Name")` | Binds a Haxe type to a native C++ class it is never emitted for — either a transparent handle you call through, or a base you subclass. See [Interop via `@proxy`](Interop-via-proxy) |
 | `@orderedMap` | (on a `Map<K,V>` field) store it as two **insertion-ordered** parallel vectors (`m_keys`/`m_vals`) instead of a `std::map` — an ordered map that also sidesteps `std::map` (key-sorted, and fragile on VC6). Operations (`get`/`set`/`exists`/`remove`/`keys`, `for (k => v in m)`) lower to scans over the vectors; using the field as a whole value is a hard error. See [Container Semantics](Container-Semantics) |

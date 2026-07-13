@@ -24,7 +24,11 @@ need interprocedural call-site analysis and is a future improvement.
 A `new` passed to a constructor parameter the class owns is emitted **inline** — the constructed
 object frees it — rather than hoisted into a scope-owned local that would double-free it.
 
-## `@sink` — consuming parameters
+## `@sink` — ownership transfer
+
+`@sink` marks a value as *handed off* — the current scope no longer frees it. It can sit on a consuming
+**parameter**, on a **call argument**, or on a **local declaration**; all three say the same thing (ownership
+leaves here) and share the same conservative trust model.
 
 A **method/function parameter** can be marked **`@sink`** — `function setKey(key, @sink val:JValue)` —
 a *consuming* parameter that takes ownership across the call (distinct from `@owned`, which says a
@@ -34,6 +38,35 @@ scope-close free dropped, so the value is freed once (by the receiver) rather th
 caller. This is the explicit answer to a retaining method (`store(x)` that keeps `x`), which an
 intraprocedural analysis cannot otherwise see; `@sink` on a by-value parameter (where there is nothing
 to consume) is flagged as a no-op.
+
+`@sink` may also be written at the **call site**, on the argument itself — `new Quad(@sink new Vertex(x, y))`
+or `foo(@sink v)`. (Haxe permits metadata on any expression; Hatchet parses it, and any expression-position
+metadata other than `@sink` is inert, as it is under hxcpp.) A call-site `@sink` transfers ownership of that
+argument to the callee exactly as the parameter form does — a `@sink new X(...)` is emitted **inline** and a
+`@sink local` has its scope-close free **dropped**:
+
+```haxe
+var quad = new Quad(
+  @sink new Vertex(x, y),
+  @sink new Vertex(x + cell, y));
+// → Quad* quad = new Quad(new Vertex(x, y), new Vertex(x + cell, y));
+//   delete quad;   // the vertices are transferred; the caller frees only `quad`
+```
+
+A **local declaration** can be marked **`@sink var x = new X(...)`**, which suppresses the scope-close free
+of `x` entirely — the exact inverse of `@delete var` (which *adds* one). Use it when ownership is handed off
+with no single call to attach the marker to (`x` is stored through a native API, registered in a global, or
+otherwise leaves the scope in a way the analysis cannot follow):
+
+```haxe
+@sink var s:Vertex = new Vertex(engine, x, y);
+// → Vertex* s = new Vertex(engine, x, y);   // and NO `delete s;` at scope close
+```
+
+The marker is in every case an **assertion** that ownership leaves the current scope, so it applies even when
+the destination is opaque to the analysis (an `@:native` or otherwise unresolved class) — it overrides the
+inferred ownership. If nothing actually takes ownership the result is a leak, never a double-free. `@sink` on
+a *value* local or argument (a struct/array/map/primitive — nothing to hand off) is flagged as a no-op.
 
 A `new` pushed into a container that **escapes** the scope — a class-owned field container, or a local
 container that is returned/stored — likewise comes to rest there and is not freed locally.
