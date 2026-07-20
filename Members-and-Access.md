@@ -33,6 +33,35 @@ double-free, the standard bias; `@owned` opts the destructor in). See [Memory Ow
 
 `(get, default)` and `dynamic` access remain flagged as unsupported (see [Diagnostics](Diagnostics)).
 
+## Static fields
+
+A `static` field is class-scoped, not a per-instance member — it is never a `this->` field. How it
+is emitted depends on its type and initializer:
+
+- **Scalar / `String` with a literal (or no) initializer** — a plain class static: `static T NAME;`
+  in the header, with an out-of-line `T Class::NAME = <literal>;` definition. Reads are `Class::NAME`.
+- **Anything else** — a **Meyers singleton**. This covers any *struct / container / reference*-typed
+  static (C++98 cannot constant-initialise one as a class-scope data member) and a *scalar with a
+  non-literal initializer* (a call, `new`, arithmetic, …). The field becomes a `static T& NAME()`
+  accessor whose function-local `static` holds the value, initialised on the first call. A `final`
+  field returns `const T&` (immutable); a `var` stays writable through the reference. Reads are
+  `Class::NAME()`.
+
+The Meyers form defers the initializer to first use instead of running it at an unspecified point
+in the C++ static-initialisation order (the *static init order fiasco*), which matters because such
+a static runs real code — e.g. `static var Identity:Matrix = FillMatrix([...])`. A function-local
+`static` is initialised exactly once by the language, so no guard flag is needed; when the
+initializer builds a temporary (such as the array here) that setup is folded into a one-off
+`_init_*` helper so it too runs once — the same idiom as a file-scoped `Array` final's builder.
+Reads resolve the same way whether written bare inside the class or qualified as `Class.NAME` from
+another class.
+
+Because the accessor-vs-data-member choice is driven by the field's **type**, a consuming `extern` /
+[`@proxy`](Interop-via-@proxy) binding — which carries no initializer — reads the field the same way
+the producing class emits it. A struct-typed `static` bound through an extern is *called*
+(`native::Class::NAME()`), matching the native Meyers accessor; a scalar `static final` stays a plain
+data-member read.
+
 ## Other member metadata & forms
 
 - **`@libexport`** — export a class from the shared library via the portable `<PREFIX>_CLASS`
