@@ -25,9 +25,7 @@ A type whose implementation lives in hand-written C++ is declared **`extern`** (
 `extern interface` / `extern enum`, all valid Haxe): Hatchet emits no definition for it, only
 type-checks and references it, and pulls its `@:include` into anything that uses it. This is separate
 from `@:native`, which *only renames* — combine them to bind to a specific C++ name
-(`extern @:native("jobject") class JObject`). A typedef cannot be `extern` in Haxe, so a
-`@:native typedef` naming a native struct is the way to declare an external *value* struct (the one
-case where `@:native` still implies "external").
+(`extern @:native("jobject") class JObject`).
 
 ## Hatchet directives (user metadata, `@…`)
 
