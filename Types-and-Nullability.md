@@ -28,6 +28,14 @@
   param — see [Statements & Expressions](Statements-and-Expressions)); `typedef Vertex = Pt` is the
   value struct (`const Vertex&`, field access works); `typedef Name = String` keeps the `const Name&`
   optimization; and `Null<Ptr>` over a pointer alias stays a single pointer.
+- **A member's type resolves where it is declared**, not where it is used. The field types of a
+  `typedef` struct or class — and a method's return type — are looked up in the scope of the module
+  that declares them, so an unrelated same-named type the *using* module imports can never hijack
+  them. With `gfx.Mesh = { vertices:Array<Vertex> }` meaning `gfx::Vertex`, a module that also imports
+  a `ui.Vertex` proxy still indexes `mesh.vertices[i].x` as a value struct (`.`, not `->`), and a nested
+  literal (`line = { a: { x: 1.0, y: 2.0 }, … }`) or array-of-struct literal (`{ vertices: [ {…} ] }`)
+  is built as `gfx::Vertex` / `std::vector<gfx::Vertex>` — no explicitly typed local is needed. See
+  [Interop via `@proxy`](Interop-via-@proxy) for the common way this collision arises.
 - **Pointer interop types** — `cpp.RawPointer<T>` / `cpp.Star<T>` → `T*`, `cpp.ConstStar<T>` →
   `const T*`, and `cpp.Void` → `void` (so `cpp.RawPointer<cpp.Void>` is `void*`). `Dynamic` / `Any` in
   an emitted position also erase to `void*`. These and the `.raw` idioms have their own page — see
