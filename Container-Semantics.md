@@ -56,6 +56,32 @@ value-object idiom of hand-written C++.
 A future evolution may pass mutated container parameters by non-const reference (restoring Haxe
 semantics at the parameter boundary); until then, the lint is the contract.
 
+## Pushed values are bound to a local first
+
+`push`, `insert` and `unshift` bind their value to a named local of the **element type** before the
+call, unless it already is one:
+
+```haxe
+for (q in 0...quads) { var base:Int = q * 4; indices.push(base + 1); }
+```
+```cpp
+uint16_t _elem2 = base + 1;
+indices.push_back(_elem2);
+```
+
+`std::vector<T>::push_back` takes `const T&`, so an argument that is not already a `T` lvalue
+materialises a temporary and binds the reference to *that* — and VC6's optimiser has been observed
+reusing such a temporary across loop iterations under `/O2`, pushing the first iteration's values
+repeatedly with the element count still correct. The generated C++ is valid and every other compiler
+gets it right, but Hatchet targets VC6, so it does not hand it the shape that breaks.
+
+Nothing is inserted when no loop-varying temporary is involved: a **literal** (whatever temporary it
+makes is loop-invariant), a plain **local or `this` field already of the element type** — looking
+through alias typedefs, so a `Tileset` local pushes straight into an `Array<Tile>` — a **struct,
+array or map literal** (already expanded into an element-typed temp), and a **pointer element type**
+(nothing converts, so `list.push(new Thing())` is unchanged). Note that `v + 1` where `v` is a
+`cpp.UInt16` *does* get a local: C++ promotes it to `int`, so it converts back on the way in.
+
 ## `@orderedMap` — an insertion-ordered map
 
 A `Map<K,V>` lowers to `std::map`, which is **key-sorted** — it reorders keys — and is fragile on VC6.

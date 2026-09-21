@@ -1,6 +1,16 @@
 - **`Float`** lowers to C++ `double` (64-bit, matching Haxe's `Float` on every official target — never
   `float`, which would silently halve the precision); genuine single-precision is available as
   `Single` or hxcpp's `cpp.Float32` → C++ `float` (and `cpp.Float64` → `double`).
+- **A floating literal takes the `f` suffix in a `cpp.Float32` context** — an argument to a
+  `cpp.Float32` parameter, a local/field initialiser or assignment, a `return`, an
+  `Array<cpp.Float32>` element, or a struct-literal field: `SetPerspective(70.0f, 0.1f, 100.0f)`,
+  `float f = 0.1f;`. A bare C++ floating literal is a `double`, so without the suffix every such
+  line narrows at the conversion and MSVC reports C4305 — the value is identical either way, but a
+  VC6 build is expected to compile clean. An **expression** narrowing into a `float` says so with a
+  cast (`this->fx = (float)(value);`, the C4244 counterpart). A genuine `Float` / `double` context is
+  left alone, and so is arithmetic: `Float` arithmetic *is* double arithmetic whatever it is
+  assigned to, so `return a * 0.5;` keeps its `double` operand and narrows once at the end —
+  `return (float)(a * 0.5);`.
 - **Division semantics are preserved**: `/` always yields `Float`, so two statically-known-integer
   operands divide as `double` (`a / b` → `((double)(a) / b)`; `Std.int(a / b)` truncates back, as in
   Haxe); `%` with a float operand lowers to `fmod` (C89 `<math.h>`, portable to VC6 — C++ `%` is
