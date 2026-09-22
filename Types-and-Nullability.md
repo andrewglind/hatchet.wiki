@@ -6,11 +6,20 @@
   `Array<cpp.Float32>` element, or a struct-literal field: `SetPerspective(70.0f, 0.1f, 100.0f)`,
   `float f = 0.1f;`. A bare C++ floating literal is a `double`, so without the suffix every such
   line narrows at the conversion and MSVC reports C4305 — the value is identical either way, but a
-  VC6 build is expected to compile clean. An **expression** narrowing into a `float` says so with a
-  cast (`this->fx = (float)(value);`, the C4244 counterpart). A genuine `Float` / `double` context is
-  left alone, and so is arithmetic: `Float` arithmetic *is* double arithmetic whatever it is
-  assigned to, so `return a * 0.5;` keeps its `double` operand and narrows once at the end —
-  `return (float)(a * 0.5);`.
+  VC6 build is expected to compile clean. A genuine `Float` / `double` context is left alone, and so
+  is arithmetic: `Float` arithmetic *is* double arithmetic whatever it is assigned to, so
+  `return a * 0.5;` keeps its `double` operand and narrows once at the end (see the next bullet).
+- **A narrowing conversion is an explicit cast.** A value stored into a smaller scalar than it has —
+  `(uint16_t)(base + 1)` for an `Int` expression pushed into an `Array<cpp.UInt16>`,
+  `(float)(a * 0.5)` for a `Float` returned as `cpp.Float32` — is cast rather than left to the
+  implicit conversion, wherever the target type is known (a call argument, an initialiser or
+  assignment, a `return`, a container element, a struct-literal field). The conversion happens either
+  way, so nothing changes at runtime: the cast states the intent, keeps MSVC quiet (C4244), and
+  avoids handing VC6 an implicit narrowing of a loop-derived value, which it has been seen
+  miscompiling under `/O2`. Only genuine narrowings qualify — a smaller destination of the same kind,
+  or a floating value into an integer; a literal is written in the target type already and is not
+  cast. C++ **integral promotion** counts: `n + 1` where `n` is a `cpp.UInt16` is an `int`
+  expression, so storing it back into a `uint16_t` is a narrowing.
 - **Division semantics are preserved**: `/` always yields `Float`, so two statically-known-integer
   operands divide as `double` (`a / b` → `((double)(a) / b)`; `Std.int(a / b)` truncates back, as in
   Haxe); `%` with a float operand lowers to `fmod` (C89 `<math.h>`, portable to VC6 — C++ `%` is

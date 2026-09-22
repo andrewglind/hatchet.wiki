@@ -65,22 +65,22 @@ call, unless it already is one:
 for (q in 0...quads) { var base:Int = q * 4; indices.push(base + 1); }
 ```
 ```cpp
-uint16_t _elem2 = base + 1;
+uint16_t _elem2 = (uint16_t)(base + 1);
 indices.push_back(_elem2);
 ```
 
 `std::vector<T>::push_back` takes `const T&`, so an argument that is not already a `T` lvalue
-materialises a temporary and binds the reference to *that* — and VC6's optimiser has been observed
-reusing such a temporary across loop iterations under `/O2`, pushing the first iteration's values
-repeatedly with the element count still correct. The generated C++ is valid and every other compiler
-gets it right, but Hatchet targets VC6, so it does not hand it the shape that breaks.
+materialises a temporary and binds the reference to *that*. Naming it costs nothing at runtime and
+is the shape hand-written C++ would have — and on a compiler as old as VC6, the fewer unnamed
+temporaries bound to references in a hot loop, the better. (The narrowing cast is a separate rule;
+see [Types & Nullability](Types-and-Nullability).)
 
-Nothing is inserted when no loop-varying temporary is involved: a **literal** (whatever temporary it
-makes is loop-invariant), a plain **local or `this` field already of the element type** — looking
-through alias typedefs, so a `Tileset` local pushes straight into an `Array<Tile>` — a **struct,
-array or map literal** (already expanded into an element-typed temp), and a **pointer element type**
-(nothing converts, so `list.push(new Thing())` is unchanged). Note that `v + 1` where `v` is a
-`cpp.UInt16` *does* get a local: C++ promotes it to `int`, so it converts back on the way in.
+Nothing is inserted where there is no temporary to name: a **literal**, a plain **local or `this`
+field already of the element type** — looking through alias typedefs, so a `Tileset` local pushes
+straight into an `Array<Tile>` — a **struct, array or map literal** (already expanded into an
+element-typed temp), and a **pointer element type** (nothing converts, so `list.push(new Thing())`
+is unchanged). Note that `v + 1` where `v` is a `cpp.UInt16` *does* get a local: C++ promotes it to
+`int`, so it converts back on the way in.
 
 ## `@orderedMap` — an insertion-ordered map
 
