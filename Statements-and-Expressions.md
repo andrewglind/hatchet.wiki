@@ -72,6 +72,20 @@ all mapped to `std::string` expressions; string interpolation and `+` concatenat
 `std::string` — text appended directly and numeric operands formatted into type-bounded buffers, so no
 value-guessed buffer can overflow; interpolation also supports the `$ident` shorthand).
 
+A **string literal** is emitted as a plain C++ literal — a `const char*`, not a `std::string` — which
+is what keeps `s == "x"` and `f("x")` free of a pointless temporary. Where that spelling would not
+behave as the `String` it is typed as, the value is materialised instead:
+
+- a **`?:` with a literal in both arms**, whose C++ type would otherwise be `const char*` — so
+  `(c ? "A" : "B") + "!"` concatenates, and `(c ? "A" : "B") == "A"` compares *text* rather than
+  addresses. One arm already holding a `std::string` needs nothing: C++ unifies the conditional to
+  `std::string` by itself.
+- a **literal receiver** of a member — `"abc".length`, `"abc".indexOf("c")` — since a `const char*`
+  has no members.
+
+Both become `std::string("…")` exactly where needed, so the value always matches the type Hatchet
+gave it. Everything else about literals is unchanged.
+
 ## Operators & casts
 
 - The `??` null-coalesce and NULL-guarded `?.`.
